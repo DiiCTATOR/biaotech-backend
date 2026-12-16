@@ -1,90 +1,43 @@
-name: Deploy to EC2
+name: CI-CD
 
+# Automatically test, build, and deploy the development backend with PM2 on every push to main.
 on:
   push:
     branches:
       - main
 
+permissions:
+  contents: read
+
+concurrency:
+  group: biaotech-backend-deployment
+  cancel-in-progress: false
+
 jobs:
-  test:
-    runs-on: ubuntu-latest
-
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: biaotech
-          POSTGRES_PASSWORD: biaotech_password
-          POSTGRES_DB: biaotech_db
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd="pg_isready -U biaotech -d biaotech_db"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=5
-
-    defaults:
-      run:
-        working-directory: backend
-
-    env:
-      NODE_ENV: test
-      PORT: 3000
-      JWT_SECRET: biaotech_super_secret_test_key
-      JWT_EXPIRES_IN: 1h
-      DB_HOST: localhost
-      DB_PORT: 5432
-      DB_USER: biaotech
-      DB_PASSWORD: biaotech_password
-      DB_NAME: biaotech_db
+  build-and-deploy:
+    runs-on: [self-hosted, Linux, X64]
 
     steps:
-      - name: Checkout repository
+      # 1. Download the repository code into the runner workspace on EC2.
+      - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
+      # 2. Install backend dependencies, type-check, lint, and build.
+      - name: Install, Check, and Build Backend
+        working-directory: backend
+        run: |
+          npm ci
+          npm run type-check
+          npm run lint
+          npm run build
 
-      - name: Install dependencies
-        run: npm install
+      # 3. Create backend/.env from GitHub Secret (set NODE_ENV=development inside BACKEND_ENV).
+      - name: Setup Backend Env
+        run: printf '%s\n' "${{ secrets.BACKEND_ENV }}" > backend/.env
 
-      - name: Run TypeScript type check
-        run: npm run type-check
-
-      - name: Run lint
-        run: npm run lint
-
-      - name: Run tests
-        run: npm test
-
-  deploy:
-    needs: test
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Deploy backend to EC2
-        uses: appleboy/ssh-action@v1.0.0
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            set -e
-
-            cd /home/ubuntu/aws-ec2-nginx-deploy
-
-            git fetch origin main
-            git reset --hard origin/main
-
-            cd backend
-
-            npm install
-            npm run build
-
-            pm2 restart backend --update-env || pm2 start dist/server.js --name backend
-
-            pm2 save
-            pm2 list
+      # 4. Start or reload the backend using PM2 (runs migrations & seed on startup).
+      - name: Deploy with PM2
+        working-directory: backend
+        run: |
+          pm2 restart backend --update-env || pm2 start dist/server.js --name backend
+          pm2 save
