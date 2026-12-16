@@ -2,9 +2,9 @@
 
 ![CI](https://github.com/paulobiao/biaotech-api/actions/workflows/deploy.yml/badge.svg)
 
-Production-ready REST API built with Node.js, Express, TypeScript, PostgreSQL, Docker, AWS EC2, Nginx and GitHub Actions.
+Production-ready REST API built with Node.js, Express, TypeScript, PostgreSQL, AWS EC2, Nginx and GitHub Actions.
 
-This project simulates a real-world backend architecture with JWT authentication, RBAC authorization, PostgreSQL integration, automated deployment pipeline, Dockerized development environment, Swagger documentation, structured logging, integration testing and production-ready TypeScript builds.
+This project simulates a real-world backend architecture with JWT authentication, RBAC authorization, PostgreSQL integration, automated deployment pipeline, Swagger documentation, structured logging, integration testing and production-ready TypeScript builds.
 
 ---
 
@@ -43,7 +43,6 @@ https://api.biaotech.dev/api/docs/
 * AWS EC2
 * Nginx Reverse Proxy
 * PM2 Process Manager
-* Docker Compose
 * GitHub Actions CI/CD
 * Let's Encrypt SSL
 
@@ -70,7 +69,6 @@ https://api.biaotech.dev/api/docs/
 * Swagger API documentation
 * Integration tests
 * CI/CD pipeline
-* Dockerized development environment
 * Centralized error handling
 * Structured logging with Pino
 * Request ID tracking
@@ -187,8 +185,6 @@ backend/
 ├── migrations/
 ├── tests/
 ├── dist/
-├── docker-compose.yml
-├── Dockerfile
 ├── tsconfig.json
 ├── tsconfig.build.json
 └── package.json
@@ -210,20 +206,6 @@ Database host:
 
 ```txt
 localhost
-```
-
-## Docker Development
-
-Use:
-
-```txt
-.env.docker
-```
-
-Database host:
-
-```txt
-postgres
 ```
 
 ---
@@ -250,14 +232,6 @@ Create a `.env` file using `.env.example`.
 
 ```bash
 npm run dev
-```
-
----
-
-# Running with Docker
-
-```bash
-docker compose up --build
 ```
 
 ---

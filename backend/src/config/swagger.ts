@@ -8,7 +8,7 @@ const swaggerOptions: swaggerJsdoc.Options = {
       title: "BiaoTech API",
       version: "1.0.0",
       description:
-        "Production-ready backend API built with Node.js, Express, PostgreSQL, Docker and AWS EC2 infrastructure.",
+        "Production-ready backend API built with Node.js, Express, PostgreSQL and AWS EC2 infrastructure.",
       contact: {
         name: "Paulo Biao",
         url: "https://github.com/paulobiao",
