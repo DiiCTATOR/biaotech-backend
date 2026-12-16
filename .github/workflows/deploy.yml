@@ -37,4 +37,6 @@ jobs:
 
       # 4. Restart the backend process in PM2 (already configured manually on EC2).
       - name: Deploy with PM2
-        run: pm2 restart backend --update-env
+        run: |
+          pm2 restart backend --update-env
+          pm2 save
